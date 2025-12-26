@@ -7,13 +7,6 @@ Tests cover:
 """
 
 import pytest
-from clients.api_client import APIClient
-
-
-@pytest.fixture
-def api_client():
-    """Fixture to provide API client instance."""
-    return APIClient()
 
 
 class TestGetUsersList:

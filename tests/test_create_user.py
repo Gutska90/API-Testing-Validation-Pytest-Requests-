@@ -6,23 +6,6 @@ Tests cover:
 """
 
 import pytest
-import json
-from pathlib import Path
-from clients.api_client import APIClient
-
-
-@pytest.fixture
-def api_client():
-    """Fixture to provide API client instance."""
-    return APIClient()
-
-
-@pytest.fixture
-def test_payloads():
-    """Load test payloads from JSON file."""
-    data_file = Path(__file__).parent.parent / 'data' / 'test_payloads.json'
-    with open(data_file, 'r') as f:
-        return json.load(f)
 
 
 class TestCreateUser:

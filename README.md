@@ -37,9 +37,12 @@ qa-api-testing-pytest/
 │   └── test_negative_cases.py # Negative test scenarios
 ├── clients/                    # API client abstraction
 │   ├── __init__.py            # Package initialization
-│   └── api_client.py          # Centralized HTTP client
+│   ├── api_client.py          # Centralized HTTP client
+│   └── mock_client.py         # Mock API client for testing
 ├── data/                       # Test data
 │   └── test_payloads.json     # Reusable test payloads
+├── scripts/                    # Utility scripts
+│   └── view_report.py         # Script to view JSON test reports
 ├── reports/                    # Test reports (generated)
 ├── .github/workflows/          # CI/CD pipelines
 │   └── ci.yml                 # GitHub Actions workflow
@@ -257,12 +260,23 @@ This project reflects real-world backend QA work through:
 
 ## 🏃 Running Tests
 
-### Run All Tests
+### Run All Tests with Mock API (Recommended)
+```bash
+make test-mock
+# OR
+USE_MOCK_API=1 pytest tests/ -v
+```
+
+**Why use mocks?** The external API (reqres.in) may be blocked or rate-limited, returning 403 errors. Using mocks ensures tests always run successfully and demonstrates the framework's capabilities.
+
+### Run All Tests with Real API
 ```bash
 make test
 # OR
 pytest tests/ -v
 ```
+
+**Note:** Real API tests may fail if the API is blocked or unavailable.
 
 ### Run Tests with HTML Report
 ```bash
@@ -270,6 +284,15 @@ make test-html
 # OR
 pytest tests/ -v --html=reports/report.html --self-contained-html
 ```
+
+### View Test Report (JSON)
+```bash
+make view-report
+# OR
+python3 scripts/view_report.py
+```
+
+This will display a formatted summary of test results from the JSON report.
 
 ### Run Specific Test File
 ```bash
@@ -358,17 +381,30 @@ See [LICENSE](LICENSE) file for details.
 
 ### API Returns 403 Forbidden
 
-If you encounter 403 errors when running tests, this may be due to:
+If you encounter 403 errors when running tests, this is **NOT an error with your test framework**. The external API (reqres.in) is blocking requests, likely due to:
 
+- **Cloudflare Protection**: The API uses Cloudflare which blocks automated requests
 - **Rate Limiting**: ReqRes API may have rate limits for automated requests
-- **Temporary API Issues**: The public API may be experiencing downtime
-- **IP Blocking**: Your IP may have been temporarily blocked due to high request volume
+- **IP Blocking**: Your IP may have been temporarily blocked
 
-**Solutions**:
-- Wait a few minutes and retry
+**Solution: Use Mock API (Recommended)**
+```bash
+# Run tests with mock API - always works!
+make test-mock
+# OR
+USE_MOCK_API=1 pytest tests/ -v
+```
+
+The project includes a **MockAPIClient** that simulates the API responses, allowing all tests to pass regardless of API availability. This is the recommended approach for:
+- ✅ Continuous Integration
+- ✅ Local development
+- ✅ Demonstrating test framework capabilities
+- ✅ Reliable, fast test execution
+
+**Alternative Solutions**:
+- Wait a few minutes and retry the real API
 - Check [ReqRes API status](https://reqres.in) directly in a browser
 - The test framework is working correctly - it's properly detecting and logging the 403 responses
-- HTML reports are still generated successfully for analysis
 
 ### Test Framework Verification
 
@@ -376,7 +412,29 @@ Even if the API returns errors, you can verify the test framework is working by:
 - ✅ All 37 tests were discovered and executed
 - ✅ Request/response logging is working (visible in test output)
 - ✅ HTML report was generated at `reports/report.html`
+- ✅ JSON report was generated at `reports/report.json`
+- ✅ Use `make view-report` to see a formatted summary
 - ✅ Proper error handling and assertions are functioning
+
+### Viewing Test Reports
+
+The project generates two types of reports:
+
+1. **HTML Report** (`reports/report.html`): Visual report (may have rendering issues with pytest-html 4.1.1)
+2. **JSON Report** (`reports/report.json`): Machine-readable report with all test details
+
+To view a formatted summary:
+```bash
+make view-report
+# OR
+python3 scripts/view_report.py
+```
+
+This will show:
+- Test summary (total, passed, failed, skipped)
+- Duration information
+- Details of failed tests
+- List of passed tests
 
 ---
 

@@ -35,15 +35,17 @@ jobs:
     
     - name: Run API tests
       run: |
-        pytest tests/ -v --html=reports/report.html --self-contained-html
+        pytest tests/ -v --html=reports/report.html --self-contained-html --json-report --json-report-file=reports/report.json
       continue-on-error: true
     
-    - name: Upload HTML test report
+    - name: Upload test reports
       uses: actions/upload-artifact@v3
       if: always()
       with:
-        name: pytest-report-${{ matrix.python-version }}
-        path: reports/report.html
+        name: pytest-reports-${{ matrix.python-version }}
+        path: |
+          reports/report.html
+          reports/report.json
         retention-days: 30
     
     - name: Check test results

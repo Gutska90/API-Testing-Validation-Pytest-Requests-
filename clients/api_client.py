@@ -48,9 +48,12 @@ class APIClient:
         """Log response details."""
         logger.info(f"Response Status: {response.status_code}")
         try:
-            logger.debug(f"Response Body: {response.json()}")
+            response_json = response.json()
+            logger.debug(f"Response Body: {response_json}")
         except ValueError:
-            logger.debug(f"Response Body: {response.text}")
+            logger.debug(f"Response Body: {response.text[:500]}")  # Limit text length
+        except Exception as e:
+            logger.warning(f"Could not log response body: {str(e)}")
     
     def _make_request(
         self,
@@ -76,9 +79,31 @@ class APIClient:
         self._log_request(method, url, **kwargs)
         
         try:
+            # Add timeout to prevent hanging requests
+            if 'timeout' not in kwargs:
+                kwargs['timeout'] = 30
+            
             response = self.session.request(method, url, **kwargs)
             self._log_response(response)
+            
+            # Log error responses with more detail
+            if response.status_code >= 400:
+                logger.warning(f"Error response {response.status_code} for {method} {url}")
+                try:
+                    error_body = response.json()
+                    logger.warning(f"Error details: {error_body}")
+                except ValueError:
+                    logger.warning(f"Error response text: {response.text[:200]}")
+            
             return response
+        except requests.Timeout as e:
+            logger.error(f"Request timeout: {method} {url}")
+            logger.error(f"Error: {str(e)}")
+            raise
+        except requests.ConnectionError as e:
+            logger.error(f"Connection error: {method} {url}")
+            logger.error(f"Error: {str(e)}")
+            raise
         except requests.RequestException as e:
             logger.error(f"Request failed: {method} {url}")
             logger.error(f"Error: {str(e)}")
