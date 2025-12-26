@@ -1,0 +1,14 @@
+{
+  "create_user": {
+    "name": "John Doe",
+    "job": "Software Engineer"
+  },
+  "update_user": {
+    "name": "Jane Smith",
+    "job": "Senior QA Engineer"
+  },
+  "patch_user": {
+    "name": "Updated Name"
+  }
+}
+
